@@ -1,0 +1,9 @@
+[package]
+name = "bastion-web"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+bastion-core = { workspace = true }
+axum = { workspace = true }
+serde = { workspace = true }

@@ -1,0 +1,17 @@
+[package]
+name = "bastion-server"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+bastion-core = { workspace = true }
+bastion-web = { workspace = true }
+axum = { workspace = true }
+tower = { workspace = true }
+tower-http = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+anyhow = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }

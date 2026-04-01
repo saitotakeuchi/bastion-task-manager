@@ -7,7 +7,7 @@
 
 | Epic | Tasks | Status |
 |------|-------|--------|
-| 1. Foundation | 0/7 | Not started |
+| 1. Foundation | 7/7 | Complete |
 | 2. API Skeleton | 0/6 | Not started |
 | 3. Task Engine | 0/5 | Not started |
 | 4. Security | 0/8 | Not started |
@@ -15,69 +15,70 @@
 | 6. Projects & Search | 0/5 | Not started |
 | 7. RAG | 0/7 | Not started |
 | 8. Frontend & Deploy | 0/8 | Not started |
-| **Total** | **0/53** | |
+| **Total** | **7/53** | |
 
 ---
 
-## Epic 1: Foundation
+## Epic 1: Foundation ✅
 
 **Goal**: A Cargo workspace with domain models, config loading, SQLite schema, and a working store that can create and read tasks programmatically.
 **Definition of done**: `cargo test` passes across the workspace. A test can create a task, read it back, list tasks, update a task, and delete a task using `SqliteTaskStore`.
+**Status**: Complete — 7/7 tasks done, 41 tests passing. Workspace compiles cleanly with `cargo check --workspace`.
 
 ### 1.1 — Scaffold the Cargo workspace and crate skeletons `[learning]`
 
 **What**: Create the workspace root `Cargo.toml` and four crate skeletons (`bastion-core`, `bastion-server`, `bastion-cli`, `bastion-web`) under `crates/`. Each crate gets a minimal `Cargo.toml` with its key dependencies and an empty `src/lib.rs` or `src/main.rs`. Add the `rag` feature flag to `bastion-core`. Verify `cargo check` passes for the whole workspace.
 **Crates/files**: `Cargo.toml`, `crates/bastion-core/Cargo.toml`, `crates/bastion-server/Cargo.toml`, `crates/bastion-cli/Cargo.toml`, `crates/bastion-web/Cargo.toml`
 **Acceptance criteria**:
-- [ ] `cargo check --workspace` compiles without errors
-- [ ] Each crate has correct inter-crate dependencies wired (server depends on core + web, cli depends on core + server, web depends on core)
-- [ ] `bastion-core` has `rag` feature flag defined (empty for now)
-- [ ] `bastion-server` and `bastion-cli` are binary crates; `bastion-core` and `bastion-web` are library crates
+- [x] `cargo check --workspace` compiles without errors
+- [x] Each crate has correct inter-crate dependencies wired (server depends on core + web, cli depends on core + server, web depends on core)
+- [x] `bastion-core` has `rag` feature flag defined (empty for now)
+- [x] `bastion-server` and `bastion-cli` are binary crates; `bastion-core` and `bastion-web` are library crates
 
 ### 1.2 — Define core domain models
 
 **What**: Implement all Rust types from ARCHITECTURE.md Section 3 in `bastion-core/src/models/`. This includes `TaskId`, `Task`, `CreateTask`, `UpdateTask`, `TaskFilter`, `AgentId`, `Agent`, `Role`, `AgentWithKey`, `CreateAgent`, `AuditEntry`, `AuditAction`, `AuditFilter`, `ProjectPlan`, `PlanNode`, `ProjectSummary`, and `TaskStats`. Derive `Serialize`/`Deserialize` as specified. Put each entity group in its own file under `models/`.
 **Crates/files**: `bastion-core/src/models/{mod.rs, task.rs, agent.rs, audit.rs, project.rs}`
 **Acceptance criteria**:
-- [ ] All types from the architecture's Rust Types section are defined
-- [ ] `TaskId` and `AgentId` are newtype wrappers over `Ulid` with `serde(transparent)`
-- [ ] `Role` enum has `Admin`, `Agent`, `Viewer` variants with `rename_all = "snake_case"`
-- [ ] `Task` has computed fields `is_blocked` and `blocking` with `skip_deserializing`
-- [ ] `cargo test --lib -p bastion-core` passes (round-trip serde tests for key types)
+- [x] All types from the architecture's Rust Types section are defined
+- [x] `TaskId` and `AgentId` are newtype wrappers over `Ulid` with `serde(transparent)`
+- [x] `Role` enum has `Admin`, `Agent`, `Viewer` variants with `rename_all = "snake_case"`
+- [x] `Task` has computed fields `is_blocked` and `blocking` with `skip_deserializing`
+- [x] `cargo test --lib -p bastion-core` passes (round-trip serde tests for key types)
 
 ### 1.3 — Define error types and the TaskStore trait
 
 **What**: Create `BastionError` in `bastion-core/src/error.rs` using `thiserror` with variants for `TaskNotFound`, `AgentNotFound`, `InvalidTransition`, `TaskBlocked`, `AlreadyClaimed`, `NoClaimableTask`, `SpecializationMismatch`, `PermissionDenied`, `Validation`, `Database`, `Config`, and `Internal`. Define the `TaskStore` trait in `bastion-core/src/store/mod.rs` with all method signatures from the architecture. Use `async_trait`.
 **Crates/files**: `bastion-core/src/error.rs`, `bastion-core/src/store/mod.rs`, `bastion-core/src/lib.rs`
 **Acceptance criteria**:
-- [ ] `BastionError` has all variants with appropriate `#[error("...")]` messages
-- [ ] Each variant maps to a logical HTTP status (document as comments)
-- [ ] `TaskStore` trait is defined with all methods from ARCHITECTURE.md Section 3 Core Traits
-- [ ] `pub type Result<T> = std::result::Result<T, BastionError>` is exported from `error.rs`
-- [ ] `cargo check -p bastion-core` compiles
+- [x] `BastionError` has all variants with appropriate `#[error("...")]` messages
+- [x] Each variant maps to a logical HTTP status (document as comments)
+- [x] `TaskStore` trait is defined with all methods from ARCHITECTURE.md Section 3 Core Traits
+- [x] `pub type Result<T> = std::result::Result<T, BastionError>` is exported from `error.rs`
+- [x] `cargo check -p bastion-core` compiles
 
 ### 1.4 — Implement config loading from TOML `[learning]`
 
 **What**: Create `bastion-core/src/config/` with `AppConfig`, `ServerConfig`, `DatabaseConfig`, `AuthConfig`, `StatusConfig`, and `DefaultsConfig` structs. Implement `AppConfig::load(path)` that reads and parses a TOML file. Create the default `bastion.toml` at the repo root with all status definitions from the architecture. Implement the `StatusValidator` trait and `ConfigStatusValidator` in `bastion-core/src/engine/state_machine.rs` — it loads status transition rules from the parsed config.
 **Crates/files**: `bastion-core/src/config/{mod.rs, app.rs, status.rs}`, `bastion-core/src/engine/{mod.rs, state_machine.rs}`, `bastion.toml`
 **Acceptance criteria**:
-- [ ] `AppConfig::load("bastion.toml")` successfully parses the default config
-- [ ] `ConfigStatusValidator` correctly answers `is_valid_transition("queued", "in_progress")` → true
-- [ ] `ConfigStatusValidator` correctly rejects `is_valid_transition("done", "in_progress")` → false (done can only go to queued)
-- [ ] `is_terminal("done")` → true, `is_terminal("queued")` → false
-- [ ] All 9 statuses from the architecture's default config are loaded
-- [ ] Tests cover happy-path transitions and edge cases
+- [x] `AppConfig::load("bastion.toml")` successfully parses the default config
+- [x] `ConfigStatusValidator` correctly answers `is_valid_transition("queued", "in_progress")` → true
+- [x] `ConfigStatusValidator` correctly rejects `is_valid_transition("done", "in_progress")` → false (done can only go to queued)
+- [x] `is_terminal("done")` → true, `is_terminal("queued")` → false
+- [x] All 9 statuses from the architecture's default config are loaded
+- [x] Tests cover happy-path transitions and edge cases
 
 ### 1.5 — Write the SQLite migration and set up the database pool `[learning]`
 
 **What**: Create `migrations/001_initial.sql` with the full schema from ARCHITECTURE.md Section 3 (tasks, agents, audit_log, context_chunks tables with all indexes). Set up `SqliteTaskStore` struct in `bastion-core/src/store/sqlite.rs` that holds a `SqlitePool`. Implement `SqliteTaskStore::new(db_path)` which creates the pool with WAL mode enabled and runs embedded migrations via `sqlx::migrate!()`. Write a test that initializes an in-memory database.
 **Crates/files**: `migrations/001_initial.sql`, `bastion-core/src/store/sqlite.rs`
 **Acceptance criteria**:
-- [ ] Migration creates all 4 tables (tasks, agents, audit_log, context_chunks) with all columns and indexes
-- [ ] `SqliteTaskStore::new(":memory:")` succeeds and the schema is applied
-- [ ] WAL journal mode is enabled (`PRAGMA journal_mode=wal`)
-- [ ] `sqlx::migrate!()` is used for embedded migrations
-- [ ] A test verifies the tables exist by querying `sqlite_master`
+- [x] Migration creates all 4 tables (tasks, agents, audit_log, context_chunks) with all columns and indexes
+- [x] `SqliteTaskStore::new(":memory:")` succeeds and the schema is applied
+- [x] WAL journal mode is enabled (`PRAGMA journal_mode=wal`)
+- [x] `sqlx::migrate!()` is used for embedded migrations
+- [x] A test verifies the tables exist by querying `sqlite_master`
 
 **Note**: Use `sqlx::sqlite::SqlitePoolOptions` with `max_connections(5)`. For tests, use `:memory:` databases.
 
@@ -86,25 +87,25 @@
 **What**: Implement `create_task`, `get_task`, `list_tasks`, `update_task`, and `delete_task` on `SqliteTaskStore`. For `create_task`: generate ULID if no ID provided, set defaults for status/priority/metadata, store `blocked_by` as JSON text. For `list_tasks`: support filtering by status, specialization, project_id with `limit`/`offset` pagination. For `update_task`: only update provided fields (partial update). For `delete_task`: also remove the task's ID from other tasks' `blocked_by` arrays.
 **Crates/files**: `bastion-core/src/store/sqlite.rs`
 **Acceptance criteria**:
-- [ ] Create a task with just a title, get it back with all defaults populated (status=backlog, priority=0, metadata={})
-- [ ] Create a task with a custom ID, verify it's stored as-is
-- [ ] Duplicate ID returns `BastionError::Validation` or appropriate conflict error
-- [ ] `list_tasks` with status filter returns only matching tasks
-- [ ] `list_tasks` with limit/offset paginates correctly
-- [ ] `update_task` changes only provided fields, leaves others untouched
-- [ ] `delete_task` removes the task and cleans it from other tasks' `blocked_by`
-- [ ] All operations are covered by integration tests using in-memory SQLite
+- [x] Create a task with just a title, get it back with all defaults populated (status=backlog, priority=0, metadata={})
+- [x] Create a task with a custom ID, verify it's stored as-is
+- [x] Duplicate ID returns `BastionError::Validation` or appropriate conflict error
+- [x] `list_tasks` with status filter returns only matching tasks
+- [x] `list_tasks` with limit/offset paginates correctly
+- [x] `update_task` changes only provided fields, leaves others untouched
+- [x] `delete_task` removes the task and cleans it from other tasks' `blocked_by`
+- [x] All operations are covered by integration tests using in-memory SQLite
 
 ### 1.7 — Implement the EventBus
 
 **What**: Create `bastion-core/src/events.rs` with a `ServerEvent` enum (variants: `TaskCreated`, `TaskUpdated`, `TaskDeleted`, `TaskClaimed`, `TaskCompleted`, `AgentRegistered`) and an `EventBus` struct wrapping `tokio::sync::broadcast`. Implement `publish()` and `subscribe()` methods. The capacity should be configurable, defaulting to 256.
 **Crates/files**: `bastion-core/src/events.rs`, `bastion-core/src/lib.rs`
 **Acceptance criteria**:
-- [ ] `EventBus::new(256)` creates a bus
-- [ ] Publishing an event with no subscribers doesn't panic
-- [ ] A subscriber receives published events in order
-- [ ] `ServerEvent` variants are `Clone + Debug + Serialize`
-- [ ] Test demonstrates publish-subscribe round-trip
+- [x] `EventBus::new(256)` creates a bus
+- [x] Publishing an event with no subscribers doesn't panic
+- [x] A subscriber receives published events in order
+- [x] `ServerEvent` variants are `Clone + Debug + Serialize`
+- [x] Test demonstrates publish-subscribe round-trip
 
 ---
 

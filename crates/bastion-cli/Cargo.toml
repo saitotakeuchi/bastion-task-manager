@@ -1,0 +1,15 @@
+[package]
+name = "bastion-cli"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+bastion-core = { workspace = true }
+bastion-server = { workspace = true }
+clap = { workspace = true }
+tabled = { workspace = true }
+colored = { workspace = true }
+tokio = { workspace = true }
+anyhow = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }

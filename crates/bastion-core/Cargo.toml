@@ -1,0 +1,22 @@
+[package]
+name = "bastion-core"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+ulid = { workspace = true }
+chrono = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+tokio = { workspace = true }
+async-trait = { workspace = true }
+sqlx = { workspace = true }
+toml = { workspace = true }
+argon2 = { workspace = true }
+rand = { workspace = true }
+
+[features]
+default = []
+rag = []
