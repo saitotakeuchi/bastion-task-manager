@@ -1,0 +1,212 @@
+/* Bastion custom styles */
+
+:root {
+    --bastion-accent: #4a90d9;
+    --bastion-success: #27ae60;
+    --bastion-warning: #f39c12;
+    --bastion-danger: #e74c3c;
+    --bastion-info: #3498db;
+}
+
+/* Nav */
+nav .brand {
+    font-weight: 700;
+    font-size: 1.2rem;
+}
+
+nav a[aria-current="page"] {
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+/* Dashboard stats grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.stat-card {
+    text-align: center;
+    padding: 1rem;
+    border-radius: 8px;
+    border: 1px solid var(--pico-muted-border-color);
+}
+
+.stat-card .count {
+    font-size: 2rem;
+    font-weight: 700;
+    display: block;
+}
+
+.stat-card .label {
+    font-size: 0.85rem;
+    opacity: 0.7;
+}
+
+/* Kanban board */
+.kanban-board {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    padding-bottom: 1rem;
+    min-height: 400px;
+}
+
+.kanban-column {
+    min-width: 220px;
+    max-width: 280px;
+    flex: 1;
+    background: var(--pico-card-background-color);
+    border-radius: 8px;
+    padding: 0.75rem;
+    border: 1px solid var(--pico-muted-border-color);
+}
+
+.kanban-column h4 {
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.kanban-column h4 .badge {
+    background: var(--pico-primary);
+    color: white;
+    border-radius: 999px;
+    padding: 0.1rem 0.5rem;
+    font-size: 0.75rem;
+}
+
+.kanban-column .card-list {
+    min-height: 50px;
+}
+
+/* Task card */
+.task-card {
+    padding: 0.6rem;
+    margin-bottom: 0.5rem;
+    border-radius: 6px;
+    border: 1px solid var(--pico-muted-border-color);
+    background: var(--pico-background-color);
+    cursor: grab;
+    font-size: 0.85rem;
+}
+
+.task-card:active {
+    cursor: grabbing;
+}
+
+.task-card .task-title {
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+    word-break: break-word;
+}
+
+.task-card .task-meta {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    font-size: 0.75rem;
+    opacity: 0.7;
+}
+
+.task-card .task-meta .priority {
+    font-weight: 600;
+}
+
+.task-card.blocked {
+    opacity: 0.6;
+    border-left: 3px solid var(--bastion-danger);
+}
+
+/* Activity list */
+.activity-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.activity-list li {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--pico-muted-border-color);
+    font-size: 0.85rem;
+}
+
+.activity-list li:last-child {
+    border-bottom: none;
+}
+
+.activity-list .timestamp {
+    opacity: 0.6;
+    font-size: 0.75rem;
+}
+
+/* Agent table */
+.status-active {
+    color: var(--bastion-success);
+}
+
+.status-inactive {
+    color: var(--bastion-danger);
+}
+
+/* Task detail */
+.metadata-json {
+    background: var(--pico-card-background-color);
+    padding: 1rem;
+    border-radius: 6px;
+    font-family: monospace;
+    font-size: 0.85rem;
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+/* Empty state */
+.empty-state {
+    text-align: center;
+    padding: 2rem;
+    opacity: 0.6;
+}
+
+/* Filter bar */
+.filter-bar {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+    align-items: end;
+}
+
+.filter-bar select,
+.filter-bar input {
+    margin-bottom: 0;
+}
+
+/* Sortable ghost */
+.sortable-ghost {
+    opacity: 0.4;
+}
+
+.sortable-drag {
+    opacity: 0.9;
+}
+
+/* Config view */
+.config-section {
+    margin-bottom: 1.5rem;
+}
+
+.transition-list {
+    display: flex;
+    gap: 0.25rem;
+    flex-wrap: wrap;
+}
+
+.transition-list code {
+    font-size: 0.8rem;
+}

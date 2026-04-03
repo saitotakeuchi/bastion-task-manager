@@ -1,0 +1,5 @@
+target/
+crates/bastion-core/.fastembed_cache/
+*.db
+*.db-wal
+*.db-shm

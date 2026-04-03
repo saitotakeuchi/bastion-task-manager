@@ -47,6 +47,13 @@ pub struct CreateAgent {
     pub role: Option<Role>,
 }
 
+#[derive(Debug, Deserialize)]
+pub struct UpdateAgent {
+    pub name: Option<String>,
+    pub specializations: Option<Vec<String>>,
+    pub role: Option<Role>,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

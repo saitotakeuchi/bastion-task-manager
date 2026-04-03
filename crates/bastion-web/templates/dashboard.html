@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Bastion{% endblock %}
+
+{% block content %}
+<div id="dashboard-content">
+    <h2>Dashboard</h2>
+
+    <section>
+        <h3>Task Summary</h3>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="count">{{ total_tasks }}</span>
+                <span class="label">Total</span>
+            </div>
+            {% for item in by_status %}
+            <div class="stat-card">
+                <span class="count">{{ item.1 }}</span>
+                <span class="label">{{ item.0 }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section>
+        <div class="grid">
+            <div>
+                <h3>Active Agents</h3>
+                <div class="stat-card">
+                    <span class="count">{{ active_agents }}</span>
+                    <span class="label">agents online</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>Recent Activity</h3>
+        {% if recent_audit.is_empty() %}
+        <div class="empty-state">No activity yet.</div>
+        {% else %}
+        <ul class="activity-list">
+            {% for entry in recent_audit %}
+            <li>
+                <strong>{{ entry.action }}</strong>
+                on {{ entry.resource_type }}/{{ entry.resource_id }}
+                {% if let Some(actor) = entry.actor_id %}
+                by {{ actor }}
+                {% endif %}
+                <span class="timestamp">{{ entry.timestamp }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

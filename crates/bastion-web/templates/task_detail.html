@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}{{ task.title }} - Bastion{% endblock %}
+
+{% block content %}
+<h2>{{ task.title }}</h2>
+<p><small>{{ task.id }}</small></p>
+
+<div class="grid">
+    <div>
+        <table>
+            <tr><th>Status</th><td>
+                <select onchange="updateTaskStatus('{{ task.id }}', this.value)" style="margin-bottom:0;width:auto;">
+                    {% for s in available_statuses %}
+                    <option value="{{ s.value }}"{% if s.selected %} selected{% endif %}>{{ s.value }}</option>
+                    {% endfor %}
+                </select>
+            </td></tr>
+            <tr><th>Priority</th><td>{{ task.priority }}</td></tr>
+            <tr><th>Specialization</th><td>{{ task.specialization }}</td></tr>
+            <tr><th>Project</th><td>{{ task.project_id }}</td></tr>
+            <tr><th>Claimed By</th><td>{{ task.claimed_by }}</td></tr>
+            <tr><th>Created By</th><td>{{ task.created_by }}</td></tr>
+            <tr><th>Created</th><td>{{ task.created_at }}</td></tr>
+            <tr><th>Updated</th><td>{{ task.updated_at }}</td></tr>
+            <tr><th>Blocked</th><td>{% if task.is_blocked %}Yes{% else %}No{% endif %}</td></tr>
+        </table>
+    </div>
+</div>
+
+{% if !task.description.is_empty() %}
+<section>
+    <h3>Description</h3>
+    <p>{{ task.description }}</p>
+</section>
+{% endif %}
+
+{% if !task.blocked_by.is_empty() %}
+<section>
+    <h3>Blocked By</h3>
+    <ul>
+    {% for id in task.blocked_by %}
+        <li><a href="/tasks/{{ id }}">{{ id }}</a></li>
+    {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+{% if !task.blocking.is_empty() %}
+<section>
+    <h3>Blocking</h3>
+    <ul>
+    {% for id in task.blocking %}
+        <li><a href="/tasks/{{ id }}">{{ id }}</a></li>
+    {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+<section>
+    <h3>Metadata</h3>
+    <div class="metadata-json">{{ task.metadata_json }}</div>
+</section>
+
+<section>
+    <h3>Audit Trail</h3>
+    {% if audit_entries.is_empty() %}
+    <div class="empty-state">No audit entries for this task.</div>
+    {% else %}
+    <table>
+        <thead>
+            <tr><th>Action</th><th>Actor</th><th>Timestamp</th></tr>
+        </thead>
+        <tbody>
+        {% for entry in audit_entries %}
+            <tr>
+                <td>{{ entry.action }}</td>
+                <td>{{ entry.actor_id.as_deref().unwrap_or("system") }}</td>
+                <td>{{ entry.timestamp }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+</section>
+{% endblock %}

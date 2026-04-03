@@ -16,7 +16,14 @@ sqlx = { workspace = true }
 toml = { workspace = true }
 argon2 = { workspace = true }
 rand = { workspace = true }
+sha2 = { workspace = true }
+
+# RAG (optional)
+fastembed = { workspace = true, optional = true }
+bytemuck = { workspace = true, optional = true }
+reqwest = { workspace = true, optional = true }
 
 [features]
 default = []
-rag = []
+rag = ["dep:fastembed", "dep:bytemuck"]
+rag-api-embeddings = ["rag", "dep:reqwest"]

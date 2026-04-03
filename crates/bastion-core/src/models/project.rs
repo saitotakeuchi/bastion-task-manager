@@ -24,7 +24,7 @@ pub struct ProjectSummary {
     pub tasks_by_status: HashMap<String, i64>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct TaskStats {
     pub total: i64,
     pub by_status: HashMap<String, i64>,

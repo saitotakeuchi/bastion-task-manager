@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Config - Bastion{% endblock %}
+
+{% block content %}
+<h2>Configuration</h2>
+
+<section class="config-section">
+    <h3>Statuses</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Key</th>
+                <th>Display Name</th>
+                <th>Description</th>
+                <th>Terminal</th>
+                <th>Transitions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for s in statuses %}
+            <tr>
+                <td><code>{{ s.key }}</code></td>
+                <td>{{ s.display_name }}</td>
+                <td>{{ s.description }}</td>
+                <td>{% if s.terminal %}Yes{% else %}No{% endif %}</td>
+                <td>
+                    <div class="transition-list">
+                    {% for t in s.transitions %}
+                        <code>{{ t }}</code>
+                    {% endfor %}
+                    </div>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<section class="config-section">
+    <h3>Specializations</h3>
+    <table>
+        <thead>
+            <tr><th>Key</th><th>Label</th></tr>
+        </thead>
+        <tbody>
+        {% for s in specializations %}
+            <tr>
+                <td><code>{{ s.key }}</code></td>
+                <td>{{ s.label }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

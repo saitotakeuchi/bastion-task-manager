@@ -1,4 +1,7 @@
+pub mod auth;
 pub mod config;
+#[cfg(feature = "rag")]
+pub mod context;
 pub mod engine;
 pub mod error;
 pub mod events;

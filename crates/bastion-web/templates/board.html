@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Board - Bastion{% endblock %}
+
+{% block content %}
+<h2>Kanban Board</h2>
+
+<div class="filter-bar">
+    <select name="project" hx-get="/board" hx-target="#board-content" hx-include=".filter-bar select" hx-swap="innerHTML">
+        <option value="">All Projects</option>
+        {% for p in projects %}
+        <option value="{{ p.value }}"{% if p.selected %} selected{% endif %}>{{ p.value }}</option>
+        {% endfor %}
+    </select>
+    <select name="specialization" hx-get="/board" hx-target="#board-content" hx-include=".filter-bar select" hx-swap="innerHTML">
+        <option value="">All Specializations</option>
+        {% for s in specializations %}
+        <option value="{{ s.value }}"{% if s.selected %} selected{% endif %}>{{ s.value }}</option>
+        {% endfor %}
+    </select>
+</div>
+
+<div id="board-content">
+    <div class="kanban-board">
+        {% for col in columns %}
+        <div class="kanban-column">
+            <h4>{{ col.display_name }} <span class="badge">{{ col.cards.len() }}</span></h4>
+            <div class="card-list" data-status="{{ col.status }}">
+                {% for card in col.cards %}
+                {% include "partials/task_card.html" %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

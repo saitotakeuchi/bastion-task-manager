@@ -24,6 +24,10 @@ pub struct ServerConfig {
     pub host: String,
     pub port: u16,
     pub log_level: String,
+    /// Allowed CORS origins. Empty list means no CORS (restrictive default).
+    /// Set to ["*"] for development to allow all origins.
+    #[serde(default)]
+    pub cors_origins: Vec<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]

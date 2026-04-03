@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 use ulid::Ulid;
 
 use super::agent::AgentId;
+use crate::error::BastionError;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
@@ -60,6 +61,118 @@ pub struct UpdateTask {
     pub claimed_by: Option<Option<AgentId>>,
 }
 
+const MAX_TITLE_LEN: usize = 500;
+const MAX_DESCRIPTION_LEN: usize = 50_000;
+const MAX_PROJECT_ID_LEN: usize = 255;
+const MAX_SPECIALIZATION_LEN: usize = 100;
+const MAX_BLOCKED_BY_COUNT: usize = 100;
+const PRIORITY_MIN: i32 = -100;
+const PRIORITY_MAX: i32 = 100;
+
+impl CreateTask {
+    pub fn validate(&self) -> Result<(), BastionError> {
+        let title = self.title.trim();
+        if title.is_empty() {
+            return Err(BastionError::Validation("Title cannot be empty".into()));
+        }
+        if title.len() > MAX_TITLE_LEN {
+            return Err(BastionError::Validation(format!(
+                "Title exceeds maximum length of {} characters",
+                MAX_TITLE_LEN
+            )));
+        }
+        if let Some(ref desc) = self.description
+            && desc.len() > MAX_DESCRIPTION_LEN {
+                return Err(BastionError::Validation(format!(
+                    "Description exceeds maximum length of {} characters",
+                    MAX_DESCRIPTION_LEN
+                )));
+            }
+        if let Some(ref pid) = self.project_id
+            && pid.len() > MAX_PROJECT_ID_LEN {
+                return Err(BastionError::Validation(format!(
+                    "Project ID exceeds maximum length of {} characters",
+                    MAX_PROJECT_ID_LEN
+                )));
+            }
+        if let Some(ref spec) = self.specialization
+            && spec.len() > MAX_SPECIALIZATION_LEN {
+                return Err(BastionError::Validation(format!(
+                    "Specialization exceeds maximum length of {} characters",
+                    MAX_SPECIALIZATION_LEN
+                )));
+            }
+        if let Some(priority) = self.priority
+            && (!(PRIORITY_MIN..=PRIORITY_MAX).contains(&priority)) {
+                return Err(BastionError::Validation(format!(
+                    "Priority must be between {} and {}",
+                    PRIORITY_MIN, PRIORITY_MAX
+                )));
+            }
+        if let Some(ref blocked_by) = self.blocked_by {
+            if blocked_by.len() > MAX_BLOCKED_BY_COUNT {
+                return Err(BastionError::Validation(format!(
+                    "blocked_by exceeds maximum of {} entries",
+                    MAX_BLOCKED_BY_COUNT
+                )));
+            }
+            if let Some(ref id) = self.id
+                && blocked_by.contains(id) {
+                    return Err(BastionError::Validation(
+                        "A task cannot block itself".into(),
+                    ));
+                }
+        }
+        Ok(())
+    }
+}
+
+impl UpdateTask {
+    pub fn validate(&self) -> Result<(), BastionError> {
+        if let Some(ref title) = self.title {
+            let title = title.trim();
+            if title.is_empty() {
+                return Err(BastionError::Validation("Title cannot be empty".into()));
+            }
+            if title.len() > MAX_TITLE_LEN {
+                return Err(BastionError::Validation(format!(
+                    "Title exceeds maximum length of {} characters",
+                    MAX_TITLE_LEN
+                )));
+            }
+        }
+        if let Some(ref desc) = self.description
+            && desc.len() > MAX_DESCRIPTION_LEN {
+                return Err(BastionError::Validation(format!(
+                    "Description exceeds maximum length of {} characters",
+                    MAX_DESCRIPTION_LEN
+                )));
+            }
+        if let Some(ref spec) = self.specialization
+            && spec.len() > MAX_SPECIALIZATION_LEN {
+                return Err(BastionError::Validation(format!(
+                    "Specialization exceeds maximum length of {} characters",
+                    MAX_SPECIALIZATION_LEN
+                )));
+            }
+        if let Some(priority) = self.priority
+            && (!(PRIORITY_MIN..=PRIORITY_MAX).contains(&priority)) {
+                return Err(BastionError::Validation(format!(
+                    "Priority must be between {} and {}",
+                    PRIORITY_MIN, PRIORITY_MAX
+                )));
+            }
+        if let Some(ref blocked_by) = self.blocked_by
+            && blocked_by.len() > MAX_BLOCKED_BY_COUNT {
+                return Err(BastionError::Validation(format!(
+                    "blocked_by exceeds maximum of {} entries",
+                    MAX_BLOCKED_BY_COUNT
+                )));
+            }
+        Ok(())
+    }
+}
+
 #[derive(Debug, Default, Deserialize)]
 pub struct TaskFilter {
     pub status: Option<String>,
@@ -67,6 +180,7 @@ pub struct TaskFilter {
     pub project_id: Option<String>,
     pub blocked: Option<bool>,
     pub claimed_by: Option<String>,
+    pub search: Option<String>,
     pub sort: Option<String>,
     pub order: Option<String>,
     pub limit: Option<i64>,

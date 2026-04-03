@@ -1,0 +1,9 @@
+<div class="task-card{% if card.is_blocked %} blocked{% endif %}" data-task-id="{{ card.id }}">
+    <div class="task-title"><a href="/tasks/{{ card.id }}">{{ card.title }}</a></div>
+    <div class="task-meta">
+        {% if card.priority != 0 %}<span class="priority">P{{ card.priority }}</span>{% endif %}
+        {% if !card.specialization.is_empty() %}<span>{{ card.specialization }}</span>{% endif %}
+        {% if card.is_blocked %}<span>blocked</span>{% endif %}
+        {% if !card.claimed_by.is_empty() %}<span>claimed</span>{% endif %}
+    </div>
+</div>

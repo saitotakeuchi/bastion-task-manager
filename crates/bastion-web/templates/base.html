@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Bastion{% endblock %}</title>
+    <link rel="stylesheet" href="/static/pico.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav class="container-fluid">
+        <ul>
+            <li><a href="/" class="brand">Bastion</a></li>
+        </ul>
+        <ul>
+            <li><a href="/"{% if current_page == "dashboard" %} aria-current="page"{% endif %}>Dashboard</a></li>
+            <li><a href="/board"{% if current_page == "board" %} aria-current="page"{% endif %}>Board</a></li>
+            <li><a href="/agents"{% if current_page == "agents" %} aria-current="page"{% endif %}>Agents</a></li>
+            <li><a href="/audit"{% if current_page == "audit" %} aria-current="page"{% endif %}>Audit</a></li>
+            <li><a href="/config"{% if current_page == "config" %} aria-current="page"{% endif %}>Config</a></li>
+        </ul>
+    </nav>
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+    <script src="/static/htmx.min.js"></script>
+    <script src="/static/htmx-sse.js"></script>
+    <script src="/static/sortable.min.js"></script>
+    <script src="/static/app.js"></script>
+</body>
+</html>

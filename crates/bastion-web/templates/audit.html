@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Audit Log - Bastion{% endblock %}
+
+{% block content %}
+<h2>Audit Log</h2>
+
+<div class="filter-bar">
+    <select name="action" hx-get="/audit" hx-target="main" hx-include=".filter-bar select" hx-swap="innerHTML" hx-select="main > *">
+        <option value="">All Actions</option>
+        <option value="task_created"{% if filter_action == "task_created" %} selected{% endif %}>task_created</option>
+        <option value="task_updated"{% if filter_action == "task_updated" %} selected{% endif %}>task_updated</option>
+        <option value="task_deleted"{% if filter_action == "task_deleted" %} selected{% endif %}>task_deleted</option>
+        <option value="task_claimed"{% if filter_action == "task_claimed" %} selected{% endif %}>task_claimed</option>
+        <option value="agent_created"{% if filter_action == "agent_created" %} selected{% endif %}>agent_created</option>
+        <option value="agent_deactivated"{% if filter_action == "agent_deactivated" %} selected{% endif %}>agent_deactivated</option>
+        <option value="key_rotated"{% if filter_action == "key_rotated" %} selected{% endif %}>key_rotated</option>
+    </select>
+</div>
+
+{% if entries.is_empty() %}
+<div class="empty-state">No audit entries found.</div>
+{% else %}
+<table>
+    <thead>
+        <tr>
+            <th>Action</th>
+            <th>Resource</th>
+            <th>Actor</th>
+            <th>Timestamp</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for entry in entries %}
+        <tr>
+            <td><code>{{ entry.action }}</code></td>
+            <td>{{ entry.resource_type }}/{{ entry.resource_id }}</td>
+            <td>{{ entry.actor_id.as_deref().unwrap_or("system") }}</td>
+            <td>{{ entry.timestamp }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<nav>
+    {% if has_prev %}
+    <a href="/audit?offset={{ current_offset - limit }}&limit={{ limit }}&action={{ filter_action }}" role="button" class="outline">Previous</a>
+    {% endif %}
+    {% if has_more %}
+    <a href="/audit?offset={{ current_offset + limit }}&limit={{ limit }}&action={{ filter_action }}" role="button" class="outline">Next</a>
+    {% endif %}
+</nav>
+{% endif %}
+{% endblock %}
